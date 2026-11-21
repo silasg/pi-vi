@@ -5,6 +5,7 @@ import { release, tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import test from "node:test";
+import { stripVTControlCharacters as stripAnsi } from "node:util";
 
 // PI_TEST_HOST_DIR selects an installed Pi instead of the development dependency.
 const hostDir = process.env.PI_TEST_HOST_DIR
@@ -116,12 +117,14 @@ test("package discovery, registration, and editor smoke checks", async (t) => {
   };
   await extension.handlers.get("session_start")[0]({ type: "session_start" }, context);
   assert.equal(editor.getMode(), "insert");
-  assert.match(statuses.get("vi-mode"), /INSERT/);
+  assert.equal(statuses.get("vi-mode"), undefined);
+  assert.match(stripAnsi(editor.render(80).at(-1)), /^─ INSERT /);
   editor.handleInput("hello world");
   assert.equal(editor.getText(), "hello world");
   editor.handleInput("\x1b");
   assert.equal(editor.getMode(), "normal");
-  assert.match(statuses.get("vi-mode"), /NORMAL/);
+  assert.equal(statuses.get("vi-mode"), undefined);
+  assert.match(stripAnsi(editor.render(80).at(-1)), /^─ NORMAL /);
   editor.handleInput("0");
   assert.equal(editor.getCursor().col, 0);
   editor.handleInput("w");
@@ -354,6 +357,29 @@ test("package discovery, registration, and editor smoke checks", async (t) => {
     assert.ok(idleLines.every((line) => !line.includes("Working")));
     assert.equal(current.embedWorkingStatus, true, "Pi must recognize support for embedded status");
     assert.equal(current.getText(), "draft");
+  });
+
+  await t.test("mode and pending commands share the bottom-left border", async () => {
+    // Arrange
+    await extension.commands.get("vi").handler("on", context);
+    editor.handleInput("\x1b");
+
+    // Act
+    editor.borderColor = (text) => `\x1b[35m${text}\x1b[39m`;
+    editor.handleInput("2");
+    editor.handleInput("d");
+    const styledBorder = editor.render(80).at(-1);
+    const border = stripAnsi(styledBorder);
+    const narrowBorder = stripAnsi(editor.render(8).at(-1));
+
+    // Assert
+    assert.match(styledBorder, /^\x1b\[35m/);
+    assert.match(styledBorder, /\x1b\[39m$/);
+    assert.match(border, /^─ NORMAL · 2d /);
+    assert.equal(border.length, 80);
+    assert.ok(narrowBorder.length <= 8);
+    assert.equal(statuses.get("vi-mode"), undefined);
+    editor.handleInput("\x1b");
   });
 
   for (const key of ["o", "O"]) {

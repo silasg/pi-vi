@@ -1220,7 +1220,7 @@ class ViEditor extends CustomEditor {
 
 		this.insertPromptIndicator(lines);
 
-		// Show pending state in bottom border
+		// Show mode and pending state at the bottom-left of the editor.
 		let pending = "";
 		if (this.operatorCount > 1) pending += this.operatorCount;
 		if (this.pendingOperator) pending += this.pendingOperator;
@@ -1229,14 +1229,10 @@ class ViEditor extends CustomEditor {
 		if (this.pendingR) pending += "r";
 		if (this.pendingG) pending += "g";
 
-		if (pending) {
-			const label = ` [${pending}] `;
-			const lastIdx = lines.length - 1;
-			const lastLine = lines[lastIdx]!;
-			if (visibleWidth(lastLine) >= label.length) {
-				lines[lastIdx] = truncateToWidth(lastLine, width - visibleWidth(label), "") + label;
-			}
-		}
+		const modeLabel = this.mode === "insert" ? "INSERT" : "NORMAL";
+		const label = `─ ${modeLabel}${pending ? ` · ${pending}` : ""} `;
+		const lastIdx = lines.length - 1;
+		lines[lastIdx] = this.borderColor(truncateToWidth(label + "─".repeat(Math.max(0, width - visibleWidth(label))), width, ""));
 
 		return lines;
 	}
@@ -1280,23 +1276,14 @@ export default function (
 		return clipboardWrite;
 	};
 
-	const updateStatus = (ctx: Pick<ExtensionContext, "ui">, mode: Mode) => {
-		const modeStr = mode === "insert" ? "INSERT" : "NORMAL";
-		const color = mode === "insert" ? "success" : "warning";
-		ctx.ui.setStatus("vi-mode",
-			ctx.ui.theme.fg("dim", "vi ") + ctx.ui.theme.fg(color, `[${modeStr}]`)
-		);
-	};
-
 	const enableViMode = (ctx: Pick<ExtensionContext, "ui">) => {
 		clipboardContext = ctx;
 		ctx.ui.setEditorComponent((tui: TUI, theme: EditorTheme, kb: KeybindingsManager) => {
 			currentEditor?.restoreCursor();
 			currentEditor = new ViEditor(tui, theme, kb, writeClipboard);
-			currentEditor.onModeChange = (mode: Mode) => updateStatus(ctx, mode);
 			return currentEditor;
 		});
-		updateStatus(ctx, "insert");
+		ctx.ui.setStatus("vi-mode", undefined);
 		viModeEnabled = true;
 	};
 

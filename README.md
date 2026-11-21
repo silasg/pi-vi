@@ -43,9 +43,10 @@ to Pi. Enter can still submit a prompt in normal mode.
 | 5 | `Ctrl+Shift+V` | Toggle the custom editor, if the terminal sends this key |
 | 6 | `/vi clipboard on`, `/vi clipboard off` | Enable/disable OS clipboard reads for `p`/`P`; off by default |
 
-The footer shows `vi [INSERT]` or `vi [NORMAL]`. The first editor line has a
-green `❯` or yellow `❮` indicator.
-Pending counts and operators appear in the bottom border.
+The bottom-left editor border shows `INSERT` or `NORMAL`, followed by any
+pending counts and operators (for example, `NORMAL · 2d`). It retains Pi's
+border color, including the thinking-level indicator. No mode label is shown
+in the status bar. The first editor line has a green `❯` or yellow `❮` indicator.
 
 The extension respects Pi's `showHardwareCursor` setting:
 - `true`: a vertical terminal cursor in insert mode, like Neovim, and a block in normal mode. The terminal must support DECSCUSR cursor shapes.
