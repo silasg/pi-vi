@@ -48,13 +48,18 @@ pending counts and operators (for example, `NORMAL · 2d`). It retains Pi's
 border color, including the thinking-level indicator. No mode label is shown
 in the status bar. The first editor line has a green `❯` or yellow `❮` indicator.
 
+For the recommended terminal beam/block cursor, enable `showHardwareCursor: true`
+in Pi's settings (`/settings`). Your terminal must support DECSCUSR cursor shapes.
 The extension respects Pi's `showHardwareCursor` setting:
 - `true`: a vertical terminal cursor in insert mode, like Neovim, and a block in normal mode. The terminal must support DECSCUSR cursor shapes.
 - `false`: a software underline in insert mode and Pi's software block in normal mode.
 
 When using the hardware cursor, the extension restores the terminal's default cursor shape when focus leaves the editor, vi mode is disabled, or the session ends.
 It never changes `showHardwareCursor`.
-Use `editorPaddingX > 0` for the mode indicator. Restart after changing this setting.
+Use `editorPaddingX > 0` for the prompt indicator (`❯`/`❮`). Changes to editor
+padding and hardware cursor made through `/settings` apply immediately; no restart is needed.
+At session startup, zero padding triggers a warning that also includes the hardware-cursor
+recommendation. Software cursor mode alone does not trigger a warning.
 
 ## Normal-mode keys
 

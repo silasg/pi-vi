@@ -117,6 +117,10 @@ test("package discovery, registration, and editor smoke checks", async (t) => {
   };
   await extension.handlers.get("session_start")[0]({ type: "session_start" }, context);
   assert.equal(editor.getMode(), "insert");
+  const startupWarnings = notifications.filter(([, level]) => level === "warning");
+  assert.equal(startupWarnings.length, 1, "software cursor must not add a separate warning");
+  assert.match(startupWarnings[0][0], /Editor padding is 0/);
+  assert.match(startupWarnings[0][0], /showHardwareCursor: true/);
   assert.equal(statuses.get("vi-mode"), undefined);
   assert.match(stripAnsi(editor.render(80).at(-1)), /^─ INSERT /);
   editor.handleInput("hello world");

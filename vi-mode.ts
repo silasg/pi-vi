@@ -23,7 +23,7 @@
 
 import { copyToClipboard, CustomEditor, type ExtensionAPI, type ExtensionContext, type KeybindingsManager, SettingsManager } from "@earendil-works/pi-coding-agent";
 
-// Settings (cached - requires restart after changing)
+// Cached settings snapshot for startup diagnostics; Pi applies /settings changes live.
 let settingsManager: SettingsManager | undefined;
 
 function getSettingsManager(cwd: string = process.cwd()): SettingsManager {
@@ -1299,7 +1299,7 @@ export default function (
 		const settings = getSettingsManager(ctx.cwd);
 		enableViMode(ctx);
 		if (settings.getEditorPaddingX() < 1) {
-			ctx.ui.notify("vi-mode: Editor padding is 0 — mode indicator (❯/❮) won't be shown. Set editorPaddingX > 0 in /settings.", "warning");
+			ctx.ui.notify("vi-mode: Editor padding is 0 — mode indicator (❯/❮) won't be shown. Set editorPaddingX > 0 in /settings. For the recommended terminal beam/block cursor, also use showHardwareCursor: true (requires DECSCUSR support). Changes made through /settings apply immediately; no restart is needed.", "warning");
 		}
 	});
 
